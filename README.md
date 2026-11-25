@@ -140,6 +140,22 @@ restart → uninstall`、双触发器关闭后的残留清理、以及各平台�
 `ExecMainStatus`、launchd 两个 label 与启动延迟、Task Scheduler 的 SID/限时/分钟
 取整）。
 
+### 深圳大学认证系统实测
+
+真实环境的验证以深圳大学 Portal（`net.szu.edu.cn`）为准，入口
+`https://net.szu.edu.cn/srun_portal_pc?ac_id=1`：
+
+```text
+cargo run --example live_check -- 'https://net.szu.edu.cn/srun_portal_pc?ac_id=1' [username]
+```
+
+2026-11-25 实测结果：配置页解析得到 `acid=12`、`isIPv6=false`、
+`DoubleStackPC=false`、`MacAuth=true`、`AuthIP/AuthIP6` 为空，随后
+`rad_user_info` 返回 `error="ok"` 与 `sum_bytes`、`sysver` 字段，与协议规格一致。
+`live_check` 是只读探测（配置页 → challenge → 在线信息），不登录、不登出，也不需要
+密码；它依赖校园网可达性，因此属于手工验收而非自包含 CI 测试。登录与登出的端到端
+行为仍由 `tests/flow.rs` 的 stub portal 流程约束。
+
 协议保真、测试分层、参考二进制差分、真实 Portal 检查以及已知偏差见
 [协议保真与验证](docs/protocol.md)。
 
